@@ -1,5 +1,5 @@
 // Zapier Code Block 1: Keywords Definition
-// Output: keywords (JSON string array)
+// Output: keywords (JSON string), date (string)
 
 const keywords = [
   'Import',
@@ -62,10 +62,6 @@ const keywords = [
   'Customs representation',
 ];
 
-// const today = new Date().toISOString().split('T')[0];
-const today = '2026-02-09'
+const today = new Date().toISOString().split('T')[0];
 
-output = {
-  keywords: JSON.stringify(keywords),
-  date: today,
-};
+output = {keywords: JSON.stringify(keywords), date: today};

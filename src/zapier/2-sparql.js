@@ -1,6 +1,6 @@
 // Zapier Code Block 2: SPARQL Data Retrieval
-// Input: inputData.keywords (JSON string), inputData.date
-// Output: results (JSON string array)
+// Input: inputData.keywords (JSON string), inputData.date (string)
+// Output: date (string), line_items (JSON string)
 
 const keywords = JSON.parse(inputData.keywords);
 const date = inputData.date;
@@ -12,7 +12,10 @@ const escapeRegexForSparql = (str) =>
 
 const buildKeywordFilters = (keywords) =>
   keywords
-    .map((k) => `REGEX(?title, "(^|[^a-zA-Z])${escapeRegexForSparql(k)}([^a-zA-Z]|$)", "i")`)
+    .map(
+      (k) =>
+        `REGEX(?title, "(^|[^a-zA-Z])${escapeRegexForSparql(k)}([^a-zA-Z]|$)", "i")`,
+    )
     .join(' || ');
 
 const query = `
@@ -63,20 +66,25 @@ if (!response.ok) {
 
 const data = await response.json();
 
-const results = data.results.bindings.map((item) => {
+const matchesKeyword = (title, keyword) => {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-zA-Z])${escaped}([^a-zA-Z]|$)`, 'i').test(title);
+};
+
+const line_items = data.results.bindings.map((item) => {
   const celex = item.celex?.value || '';
+  const title = item.title?.value || '';
   return {
     celex,
-    title: item.title.value,
+    title,
     url: celex
       ? `https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:${celex}`
-      : null,
+      : '',
     series: getSeries(celex),
+    matched_keywords: keywords
+      .filter((k) => matchesKeyword(title, k))
+      .join(', '),
   };
 });
 
-output = {
-  results: JSON.stringify(results),
-  keywords: inputData.keywords,
-  date: date,
-};
+output = {date, line_items: JSON.stringify(line_items)};

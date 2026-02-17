@@ -1,5 +1,14 @@
 {
   "permissions": {
-    "allow": ["Bash(node index.js:*)", "Bash(curl:*)", "Bash(npm install:*)"]
+    "allow": [
+      "Bash(node index.js:*)",
+      "Bash(curl:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run format:*)",
+      "WebFetch(domain:community.zapier.com)",
+      "WebSearch",
+      "WebFetch(domain:help.zapier.com)",
+      "WebFetch(domain:www.roborabbit.com)"
+    ]
   }
 }
